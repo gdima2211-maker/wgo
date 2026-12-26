@@ -1,0 +1,13 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wgo_diag
+          path: build/Release/wgo_diag.exe
