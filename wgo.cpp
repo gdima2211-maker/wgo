@@ -1,4 +1,5 @@
 #include "bench.h"
+#include "boost.h"
 #include "journal.h"
 #include <iostream>
 
@@ -60,7 +61,7 @@ int main(int argc, char** argv) {
     for (;;) {
         std::cout << "\nИзменений в журнале: " << journal.size()
                   << "\n1 - включить Game Mode\n2 - откатить всё\n3 - записать результат бенчмарка"
-                     "\n4 - сравнить результаты\n0 - выход\n> ";
+                     "\n4 - сравнить результаты\n5 - Game Boost для CS2\n0 - выход\n> ";
         std::string c;
         if (!std::getline(std::cin, c) || c == "0") break;
         if (c == "1") {
@@ -80,6 +81,8 @@ int main(int argc, char** argv) {
             std::cout << (addRun(dir + L"\\results.txt", *run) ? "Записано\n" : "Ошибка записи\n");
         } else if (c == "4") {
             compare(loadRuns(dir + L"\\results.txt"));
+        } else if (c == "5") {
+            runGameBoost();
         } else if (c == "2") {
             std::cout << (journal.rollback(askUser) ? "Откат выполнен\n" : "Откат выполнен не полностью\n");
         }
