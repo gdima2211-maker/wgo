@@ -1,3 +1,4 @@
+#include "bench.h"
 #include "journal.h"
 #include <iostream>
 
@@ -34,6 +35,10 @@ static int selfTest() {
     check(readDword(key, L"new", b) && !b, "нового параметра снова нет");
     RegDeleteTreeW(HKEY_CURRENT_USER, key.c_str());
     DeleteFileW(file.c_str());
+    auto r = parseVprof("[VProf] FPS: Avg=197.5, P1=92.0");
+    check(r && r->avg == 197.5 && r->p1 == 92.0 && !parseVprof("abc"), "разбор строки FPS");
+    check(verdict({92, 96, 97}, {101, 103, 105}) == 1 && verdict({92, 96, 97}, {95, 99, 101}) == 0
+          && !verdict({92, 96, 97}, {110}), "сравнение серий");
     return failed;
 }
 
@@ -54,13 +59,27 @@ int main(int argc, char** argv) {
     }
     for (;;) {
         std::cout << "\nИзменений в журнале: " << journal.size()
-                  << "\n1 - включить Game Mode\n2 - откатить всё\n0 - выход\n> ";
+                  << "\n1 - включить Game Mode\n2 - откатить всё\n3 - записать результат бенчмарка"
+                     "\n4 - сравнить результаты\n0 - выход\n> ";
         std::string c;
         if (!std::getline(std::cin, c) || c == "0") break;
         if (c == "1") {
             std::optional<DWORD> v;
             if (readDword(GAMEBAR, L"AutoGameModeEnabled", v) && v == 1u) std::cout << "Уже включён\n";
             else std::cout << (journal.apply(GAMEBAR, L"AutoGameModeEnabled", 1) ? "Готово\n" : "Ошибка\n");
+        } else if (c == "3") {
+            std::cout << "Вставьте строку FPS из консоли CS2: ";
+            std::string line, label;
+            std::getline(std::cin, line);
+            auto run = parseVprof(line);
+            if (!run) { std::cout << "Не нашёл Avg= и P1=\n"; continue; }
+            std::cout << "Метка латиницей (например browser или closed): ";
+            std::getline(std::cin, label);
+            if (label.empty() || label.find('\t') != std::string::npos) { std::cout << "Пустая метка\n"; continue; }
+            run->label = label;
+            std::cout << (addRun(dir + L"\\results.txt", *run) ? "Записано\n" : "Ошибка записи\n");
+        } else if (c == "4") {
+            compare(loadRuns(dir + L"\\results.txt"));
         } else if (c == "2") {
             std::cout << (journal.rollback(askUser) ? "Откат выполнен\n" : "Откат выполнен не полностью\n");
         }
