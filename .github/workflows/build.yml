@@ -7,7 +7,9 @@ jobs:
       - uses: actions/checkout@v5
       - run: cmake -S . -B build -A x64
       - run: cmake --build build --config Release
+      - run: build\Release\wgo.exe --selftest
+        shell: cmd
       - uses: actions/upload-artifact@v6
         with:
-          name: wgo_diag
-          path: build/Release/wgo_diag.exe
+          name: wgo
+          path: build/Release/*.exe
